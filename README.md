@@ -41,7 +41,7 @@ tubespw_kelompokBG/
 
 ## Project Progress
 
-- [ ] Perencanaan proyek
+- [x] Perencanaan proyek
 - [ ] Pembuatan desain UI/UX
 - [ ] Pengembangan frontend
 - [ ] Pengembangan backend
