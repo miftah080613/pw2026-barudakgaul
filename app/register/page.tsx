@@ -1,0 +1,7 @@
+import AuthForm from "@/components/AuthForm";
+
+export const metadata = { title: "Daftar", description: "Buat akun BarudakGaul" };
+
+export default function RegisterPage() {
+  return <AuthForm mode="register" />;
+}
