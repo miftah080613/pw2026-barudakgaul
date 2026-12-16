@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BARUDAK GAUL
 
-## Getting Started
+## TUBES PW KELOMPOK BG
 
-First, run the development server:
+Repository ini digunakan untuk menyimpan source code, dokumentasi, dan hasil pengerjaan proyek kelompok PALUGADA.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Team Members
+
+| No | Nama | Role |
+|---|---|---|
+| 1 | Miftah | Project Coordinator |
+| 2 | Zildan | Team Member |
+| 3 | Salman | Team Member |
+| 4 | Reza | Team Member |
+
+## Project Description
+
+PALUGADA merupakan proyek pengembangan aplikasi berbasis web yang dibuat untuk memenuhi tugas besar mata kuliah Pemrograman Web.
+
+## Project Structure
+
+```text
+tubespw_kelompokBG/
+├── README.md
+├── docs/
+│   ├── deskripsi_proyek.md
+│   └── pembagian_tugas.md
+├── src/
+│   ├── frontend/
+│   ├── backend/
+│   └── database/
+├── anggota/
+│   ├── zildan/
+│   ├── salman/
+│   ├── reza/
+│   └── miftah/
+├── assets/
+│   └── images/
+└── laporan/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project Progress
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- [x] Perencanaan proyek
+- [ ] Pembuatan desain UI/UX
+- [ ] Pengembangan frontend
+- [ ] Pengembangan backend
+- [ ] Integrasi database
+- [ ] Testing aplikasi
+- [ ] Penyusunan laporan
+- [ ] Finalisasi proyek
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Technologies
 
-## Learn More
+- HTML
+- CSS
+- JavaScript
+- PHP
+- MySQL
 
-To learn more about Next.js, take a look at the following resources:
+## Collaboration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Setiap anggota kelompok berkontribusi dalam pengembangan proyek dan mengunggah hasil pekerjaannya ke repository GitHub.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Repository
 
-## Deploy on Vercel
+GitHub: https://github.com/miftah080613/tubespw_kelompokBG.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+Developed by Kelompok BG
