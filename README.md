@@ -64,6 +64,23 @@ tubespw_kelompokBG/
 - [ ] Penyusunan laporan
 - [ ] Finalisasi proyek
 
+## Akun demo
+- Admin : admin@demo.id / (password demo)
+
+## Cara menjalankan di lokal
+1. npm install
+2. Salin .env.example menjadi .env lalu isi
+3. npx prisma migrate dev
+4. npx prisma generate
+5. npm run dev
+
+## AI Log
+| Tanggal | Anggota | Tool | Untuk apa | File / fitur |
+243040082
+| 2026-12-16 | Miftah | Claude | Setup Prisma, Better Auth, Git | lib/, app/api/auth, prisma/ |
+| 2026-12-16 | Miftah | Claude | Halaman login, daftar, akun, dashboard | app/, components/ |
+| 2026-12-17 | Miftah | Claude | Panduan deploy Vercel | Deploy |
+
 ## Technologies
 
 - HTML
