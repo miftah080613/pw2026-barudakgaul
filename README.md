@@ -15,8 +15,22 @@ Repository ini digunakan untuk menyimpan source code, dokumentasi, dan hasil pen
 
 ## Project Description
 
-PALUGADA merupakan proyek pengembangan aplikasi berbasis web yang dibuat untuk memenuhi tugas besar mata kuliah Pemrograman Web.
+# BarudakGaul
 
+Marketplace UMKM: tempat belanja produk usaha kecil di sekitar kita.
+
+- Tim : (nama tim)
+- Live : https://pw2026-barudakgaul.vercel.app
+- Mentor : (menyusul)
+
+## Anggota & pembagian fitur
+
+| Nama | NPM | Peran | Fitur yang dipegang |
+|---|---|---|---|
+| Miftah | (isi NPM) | Ketua | Autentikasi, role, proteksi, dashboard, deploy |
+| Zildan | (isi NPM) | Anggota | Beranda, katalog, detail, search dan filter |
+| Salman | (isi NPM) | Anggota | CRUD toko, produk, kategori, REST API produk |
+| Reza | (isi NPM) | Anggota | Keranjang, checkout, pesanan, API Wilayah |
 ## Project Structure
 
 ```text
@@ -64,7 +78,7 @@ Setiap anggota kelompok berkontribusi dalam pengembangan proyek dan mengunggah h
 
 ## Repository
 
-GitHub: https://github.com/miftah080613/tubespw_kelompokBG.
+GitHub: https://github.com/miftah080613/pw2026-barudakgaul
 
 ---
 Developed by Kelompok BG
