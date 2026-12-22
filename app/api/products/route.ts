@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+const ALLOWED_STATUSES = new Set(["ACTIVE", "DRAFT", "INACTIVE"]);
+
 function toSlug(input: string) {
   return input
     .toLowerCase()
@@ -12,10 +14,36 @@ function toSlug(input: string) {
 
 function normalizeCategoryIds(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
-  const ids = input
-    .map((v) => String(v ?? "").trim())
-    .filter(Boolean);
+  const ids = input.map((v) => String(v ?? "").trim()).filter(Boolean);
   return Array.from(new Set(ids));
+}
+
+function isValidImageUrl(value: string): boolean {
+  if (value.startsWith("/")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function parseJsonBody(req: Request): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false }> {
+  try {
+    const raw = await req.json();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return { ok: false };
+    }
+    return { ok: true, data: raw as Record<string, unknown> };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function getPrismaCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
 }
 
 export async function GET() {
@@ -57,7 +85,7 @@ export async function GET() {
   } catch (error) {
     console.error("GET /api/products error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data produk", detail: String(error) },
+      { error: "Gagal mengambil data produk" },
       { status: 500 }
     );
   }
@@ -65,21 +93,29 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const storeId = String(body?.storeId ?? "").trim();
-    const name = String(body?.name ?? "").trim();
-    const description = String(body?.description ?? "").trim();
-    const priceNum = Number(body?.price);
-    const stockNum = Number(body?.stock ?? 0);
-    const status =
-      typeof body?.status === "string" && body.status.trim()
-        ? body.status.trim()
+    const parsed = await parseJsonBody(req);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { error: "Format body JSON tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    const body = parsed.data;
+    const storeId = String(body.storeId ?? "").trim();
+    const name = String(body.name ?? "").trim();
+    const description = String(body.description ?? "").trim();
+    const priceNum = Number(body.price);
+    const stockNum = Number(body.stock ?? 0);
+    const rawStatus =
+      typeof body.status === "string" && body.status.trim()
+        ? body.status.trim().toUpperCase()
         : "ACTIVE";
     const imageUrl =
-      typeof body?.imageUrl === "string" && body.imageUrl.trim()
+      typeof body.imageUrl === "string" && body.imageUrl.trim()
         ? body.imageUrl.trim()
         : null;
-    const categoryIds = normalizeCategoryIds(body?.categoryIds);
+    const categoryIds = normalizeCategoryIds(body.categoryIds);
 
     if (!storeId) {
       return NextResponse.json({ error: "Toko wajib dipilih" }, { status: 400 });
@@ -105,6 +141,18 @@ export async function POST(req: Request) {
     if (!Number.isInteger(stockNum) || stockNum < 0) {
       return NextResponse.json(
         { error: "Stok produk harus bilangan bulat >= 0" },
+        { status: 400 }
+      );
+    }
+    if (!ALLOWED_STATUSES.has(rawStatus)) {
+      return NextResponse.json(
+        { error: "Status produk tidak valid (ACTIVE, DRAFT, INACTIVE)" },
+        { status: 400 }
+      );
+    }
+    if (imageUrl && !isValidImageUrl(imageUrl)) {
+      return NextResponse.json(
+        { error: "URL gambar produk tidak valid" },
         { status: 400 }
       );
     }
@@ -151,7 +199,7 @@ export async function POST(req: Request) {
           price: priceNum.toFixed(2),
           stock: stockNum,
           imageUrl,
-          status,
+          status: rawStatus,
           updatedAt: now,
         },
       });
@@ -200,8 +248,21 @@ export async function POST(req: Request) {
     );
   } catch (error) {
     console.error("POST /api/products error:", error);
+    const code = getPrismaCode(error);
+    if (code === "P2002") {
+      return NextResponse.json(
+        { error: "Data produk duplikat" },
+        { status: 409 }
+      );
+    }
+    if (code === "P2003") {
+      return NextResponse.json(
+        { error: "Relasi toko atau kategori tidak valid" },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      { error: "Gagal menyimpan produk", detail: String(error) },
+      { error: "Gagal menyimpan produk" },
       { status: 500 }
     );
   }
