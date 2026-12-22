@@ -27,10 +27,10 @@ Marketplace UMKM: tempat belanja produk usaha kecil di sekitar kita.
 
 | Nama | NPM | Peran | Fitur yang dipegang |
 |---|---|---|---|
-| Miftah | (isi NPM) | Ketua | Autentikasi, role, proteksi, dashboard, deploy |
-| Zildan | (isi NPM) | Anggota | Beranda, katalog, detail, search dan filter |
-| Salman | (isi NPM) | Anggota | CRUD toko, produk, kategori, REST API produk |
-| Reza | (isi NPM) | Anggota | Keranjang, checkout, pesanan, API Wilayah |
+| Miftah | (243040082) | Ketua | Autentikasi, role, proteksi, dashboard, deploy |
+| Zildan | (243040065) | Anggota | Beranda, katalog, detail, search dan filter |
+| Salman | (2430400) | Anggota | CRUD toko, produk, kategori, REST API produk |
+| Reza | (243040076) | Anggota | Keranjang, checkout, pesanan, API Wilayah |
 ## Project Structure
 
 ```text
@@ -56,16 +56,16 @@ tubespw_kelompokBG/
 ## Project Progress
 
 - [x] Perencanaan proyek
-- [ ] Pembuatan desain UI/UX
-- [ ] Pengembangan frontend
-- [ ] Pengembangan backend
-- [ ] Integrasi database
+- [x] Pembuatan desain UI/UX
+- [x] Pengembangan frontend
+- [x] Pengembangan backend
+- [x] Integrasi database
 - [ ] Testing aplikasi
 - [ ] Penyusunan laporan
 - [ ] Finalisasi proyek
 
 ## Akun demo
-- Admin : admin@demo.id / (password demo)
+- Admin : admin@demo.id / (12345678)
 
 ## Cara menjalankan di lokal
 1. npm install
