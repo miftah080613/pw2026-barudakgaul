@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -18,16 +17,16 @@ type Props = {
 async function DetailProdukContent({ params }: Props) {
   const { slug } = await params;
 
-  const product = await prisma.product.findUnique({
+  const product = await prisma.products.findUnique({
     where: {
       slug,
       status: "ACTIVE",
     },
     include: {
-      store: true,
-      categories: {
+      stores: true,
+      product_categories: {
         include: {
-          category: true,
+          categories: true,
         },
       },
     },
@@ -73,12 +72,12 @@ async function DetailProdukContent({ params }: Props) {
 
           <div className="py-3">
             <div className="flex flex-wrap gap-2">
-              {product.categories.map((item) => (
+              {product.product_categories.map((item) => (
                 <span
                   key={item.categoryId}
                   className="rounded-full bg-[#07533e]/10 px-4 py-2 text-sm font-semibold text-[#07533e]"
                 >
-                  {item.category.name}
+                  {item.categories.name}
                 </span>
               ))}
             </div>
@@ -94,7 +93,7 @@ async function DetailProdukContent({ params }: Props) {
             <div className="mt-8 border-y border-[#e9dfcf] py-5">
               <p className="text-sm text-[#8b806f]">Penjual</p>
               <p className="mt-1 font-semibold text-[#07533e]">
-                {product.store.name}
+                {product.stores.name}
               </p>
 
               <p className="mt-5 text-sm text-[#8b806f]">

@@ -3,43 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// ubah ready jadi true kalau halamannya sudah dibuat
-const menu = [
-  { href: "/dashboard", label: "Ringkasan", ready: true },
-  { href: "/dashboard/produk", label: "Produk", ready: false },
-  { href: "/dashboard/kategori", label: "Kategori", ready: false },
-  { href: "/dashboard/toko", label: "Toko", ready: false },
-  { href: "/dashboard/pesanan", label: "Pesanan", ready: false },
-];
-
-export default function DashboardNav() {
+export function DashboardNav() {
   const pathname = usePathname();
 
+  const items = [
+    { href: "/dashboard", label: "Dashboard" },
+  ];
+
   return (
-    <nav className="flex gap-1 overflow-x-auto md:flex-col">
-      {menu.map((m) => {
-        if (!m.ready) {
-          return (
-            <span key={m.href} className="whitespace-nowrap px-3 py-2 text-emerald-300/60">
-              {m.label} (segera)
-            </span>
-          );
-        }
-        const active =
-          m.href === "/dashboard" ? pathname === m.href : pathname.startsWith(m.href);
-        return (
-          <Link
-            key={m.href}
-            href={m.href}
-            aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-3 py-2 ${
-              active ? "bg-orange-700 font-semibold" : "hover:bg-emerald-800"
-            }`}
-          >
-            {m.label}
+    <nav className="border-b border-neutral-800 bg-neutral-900/80 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-4">
+          <Link href="/dashboard" className="text-sm font-semibold text-neutral-100">
+            Catalog Admin
           </Link>
-        );
-      })}
+          {items.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`rounded-md px-2.5 py-1 text-sm transition ${
+                  active
+                    ? "bg-neutral-100 text-neutral-950 font-medium"
+                    : "text-neutral-400 hover:text-neutral-100"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
     </nav>
   );
 }
+
+export default DashboardNav;

@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
@@ -11,19 +10,19 @@ export const metadata: Metadata = {
 };
 
 async function KatalogContent() {
-  const products = await prisma.product.findMany({
+  const products = await prisma.products.findMany({
     where: {
       status: "ACTIVE",
     },
     include: {
-      store: {
+      stores: {
         select: {
           name: true,
         },
       },
-      categories: {
+      product_categories: {
         include: {
-          category: true,
+          categories: true,
         },
       },
     },
@@ -40,9 +39,9 @@ async function KatalogContent() {
     price: product.price.toString(),
     stock: product.stock,
     imageUrl: product.imageUrl,
-    storeName: product.store.name,
-    categories: product.categories.map(
-      (item) => item.category.name
+    storeName: product.stores.name,
+    categories: product.product_categories.map(
+      (item) => item.categories.name
     ),
   }));
 

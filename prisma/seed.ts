@@ -123,35 +123,46 @@ async function main() {
   });
 
   // Membuat toko demo.
-  const store = await prisma.store.upsert({
+  const store = await prisma.stores.upsert({
     where: { slug: "umkm-barudakgaul" },
     update: {},
     create: {
+      id: "seed-store-umkm-barudakgaul",
       ownerId: owner.id,
       name: "UMKM BarudakGaul",
       slug: "umkm-barudakgaul",
       description: "Toko produk unggulan UMKM lokal.",
       address: "Banyumas, Jawa Tengah",
+      updatedAt: new Date(),
     },
   });
 
   // Membuat kategori.
   for (const category of categories) {
-    await prisma.category.upsert({
+    await prisma.categories.upsert({
       where: { slug: category.slug },
-      update: { name: category.name },
-      create: category,
+      update: {
+        name: category.name,
+        updatedAt: new Date(),
+      },
+      create: {
+        id: `seed-category-${category.slug}`,
+        ...category,
+        updatedAt: new Date(),
+      },
     });
   }
 
   // Membuat atau memperbarui produk beserta foto dan relasi kategorinya.
   for (const item of products) {
-    const product = await prisma.product.upsert({
+    const product = await prisma.products.upsert({
       where: { slug: item.slug },
       update: {
         imageUrl: item.imageUrl,
+        updatedAt: new Date(),
       },
       create: {
+        id: `seed-product-${item.slug}`,
         storeId: store.id,
         name: item.name,
         slug: item.slug,
@@ -160,14 +171,15 @@ async function main() {
         stock: item.stock,
         imageUrl: item.imageUrl,
         status: "ACTIVE",
+        updatedAt: new Date(),
       },
     });
 
-    const category = await prisma.category.findUniqueOrThrow({
+    const category = await prisma.categories.findUniqueOrThrow({
       where: { slug: item.category },
     });
 
-    await prisma.productCategory.upsert({
+    await prisma.product_categories.upsert({
       where: {
         productId_categoryId: {
           productId: product.id,
