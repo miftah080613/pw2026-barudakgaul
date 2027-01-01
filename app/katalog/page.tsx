@@ -1,34 +1,29 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { prisma } from "@/lib/prisma";
-import KatalogClient from "@/components/KatalogClient";
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { prisma } from '@/lib/prisma';
+import KatalogClient from '@/components/KatalogClient';
 
 export const metadata: Metadata = {
-  title: "Katalog Produk",
-  description:
-    "Jelajahi berbagai produk UMKM lokal di marketplace BarudakGaul.",
+  title: 'Katalog Produk',
+  description: 'Jelajahi berbagai produk UMKM lokal di marketplace BarudakGaul.',
 };
 
-async function KatalogContent() {
+type Props = {
+  searchParams: Promise<{ kategori?: string }>;
+};
+
+async function KatalogContent({ searchParams }: Props) {
+  const params = await searchParams;
+
   const products = await prisma.products.findMany({
-    where: {
-      status: "ACTIVE",
-    },
+    where: { status: 'ACTIVE' },
     include: {
-      stores: {
-        select: {
-          name: true,
-        },
-      },
+      stores: { select: { name: true } },
       product_categories: {
-        include: {
-          categories: true,
-        },
+        include: { categories: true },
       },
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: 'desc' },
   });
 
   const productData = products.map((product) => ({
@@ -40,26 +35,22 @@ async function KatalogContent() {
     stock: product.stock,
     imageUrl: product.imageUrl,
     storeName: product.stores.name,
-    categories: product.product_categories.map(
-      (item) => item.categories.name
-    ),
+    categories: product.product_categories.map((item) => item.categories.name),
   }));
 
-  return <KatalogClient products={productData} />;
+  return <KatalogClient products={productData} initialCategory={params.kategori ?? 'Semua'} />;
 }
 
-export default function KatalogPage() {
+export default function KatalogPage({ searchParams }: Props) {
   return (
     <Suspense
       fallback={
         <main className="min-h-screen bg-[#fffaf1] px-5 py-20 text-center">
-          <p className="font-semibold text-[#07533e]">
-            Sedang memuat produk...
-          </p>
+          <p className="font-semibold text-[#07533e]">Sedang memuat produk...</p>
         </main>
       }
     >
-      <KatalogContent />
+      <KatalogContent searchParams={searchParams} />
     </Suspense>
   );
 }

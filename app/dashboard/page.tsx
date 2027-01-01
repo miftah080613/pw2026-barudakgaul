@@ -1,25 +1,19 @@
-import { Suspense } from "react";
-import DashboardClient from "./DashboardClient";
+import { Suspense } from 'react';
+import DashboardClient from './DashboardClient';
 
 export const metadata = {
-  title: "Dashboard | BarudakGaul.",
-  description: "Kelola toko, kategori, produk, dan ulasan.",
+  title: 'Dashboard | PALUGADA',
+  description: 'Kelola toko, kategori, produk, dan ulasan marketplace PALUGADA.',
 };
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
-        <Suspense
-          fallback={
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-6 text-sm text-slate-500 shadow-sm">
-              Memuat dashboard...
-            </div>
-          }
-        >
+    <main className="min-h-screen bg-[#faf7ef] px-4 py-6 text-[#252522] sm:px-6 lg:px-9 lg:py-9">
+      <div className="mx-auto max-w-[1450px]">
+        <Suspense fallback={<div className="rounded-[24px] border border-[#e9dfcf] bg-white p-8 text-sm text-[#8b806f] shadow-sm">Menyiapkan dashboard...</div>}>
           <DashboardClient />
         </Suspense>
       </div>
-    </div>
+    </main>
   );
 }
