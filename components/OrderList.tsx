@@ -54,6 +54,14 @@ function EmptyIcon() {
   );
 }
 
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 export default async function OrderList({ userId, search, basePath }: { userId?: string; search: OrderSearch; basePath: string }) {
   const isAdmin = !userId;
 
@@ -75,25 +83,27 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
     'min-h-12 w-full rounded-xl border border-[#e9dfcf] bg-[#fffdf9] px-4 py-3 text-sm text-[#62584b] outline-none transition placeholder:text-[#aaa08f] focus:border-[#07533e] focus:bg-white focus:ring-2 focus:ring-[#07533e]/10';
 
   return (
-    <div className="space-y-8">
-      {/* Search and filter */}
-      <section className="rounded-[24px] border border-[#e9dfcf] bg-white p-5 shadow-[0_8px_25px_rgba(50,40,20,0.035)] sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e]">
+    <div className="space-y-7">
+      {/* Pencarian dan filter */}
+      <section className="rounded-[22px] border border-[#e9dfcf] bg-white p-5 shadow-[0_8px_25px_rgba(50,40,20,0.035)] sm:p-6">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e]">
             <SearchIcon />
           </div>
 
           <div>
-            <h2 className="font-serif text-xl font-bold text-[#07533e]">{isAdmin ? 'Cari Pesanan' : 'Temukan Pesananmu'}</h2>
-            <p className="mt-1 text-xs leading-5 text-[#8b806f]">Cari berdasarkan nomor pesanan atau filter berdasarkan status.</p>
+            <h2 className="font-serif text-lg font-bold text-[#07533e]">{isAdmin ? 'Cari Pesanan' : 'Temukan Pesananmu'}</h2>
+
+            <p className="mt-1 text-xs text-[#8b806f]">Cari nomor pesanan atau gunakan filter status.</p>
           </div>
         </div>
 
-        <form action={basePath} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
+        <form action={basePath} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_auto]">
           <input name="cari" defaultValue={search.cari} placeholder="Nomor pesanan / nama penerima..." className={field} />
 
           <select name="status" defaultValue={search.status ?? ''} className={field}>
             <option value="">Semua status</option>
+
             {Object.entries(STATUS_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -101,14 +111,17 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
             ))}
           </select>
 
-          <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#07533e] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#064331]">
+          <button
+            type="submit"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#07533e] px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#064331] hover:shadow-md active:scale-95"
+          >
             <SearchIcon />
-            Cari Pesanan
+            Cari
           </button>
         </form>
       </section>
 
-      {/* Order list heading */}
+      {/* Judul daftar pesanan */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -120,15 +133,15 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
           </div>
 
           {orders.length > 0 && (
-            <div className="rounded-full border border-[#e9dfcf] bg-white px-4 py-2 text-xs font-medium text-[#07533e]">
+            <div className="rounded-full border border-[#e9dfcf] bg-white px-4 py-2 text-xs font-semibold text-[#07533e]">
               Halaman {page} / {totalPages}
             </div>
           )}
         </div>
 
-        {/* Empty state */}
+        {/* Tampilan ketika belum ada pesanan */}
         {orders.length === 0 && (
-          <div className="rounded-[26px] border border-[#e9dfcf] bg-white px-6 py-16 text-center shadow-sm">
+          <div className="rounded-[24px] border border-[#e9dfcf] bg-white px-6 py-16 text-center shadow-sm">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e]">
               <EmptyIcon />
             </div>
@@ -142,25 +155,26 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
             </p>
 
             {!isAdmin && (
-              <Link href="/katalog" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#07533e] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#064331]">
+              <Link href="/katalog" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#07533e] px-7 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#064331]">
                 Mulai Belanja →
               </Link>
             )}
           </div>
         )}
 
-        {/* Order cards */}
+        {/* Kartu daftar pesanan */}
         {orders.map((order) => (
           <article
             key={order.id}
-            className="group overflow-hidden rounded-[24px] border border-[#e9dfcf] bg-white shadow-[0_5px_20px_rgba(50,40,20,0.025)] transition duration-300 hover:border-[#d9cbb6] hover:shadow-[0_12px_30px_rgba(50,40,20,0.07)]"
+            className="group overflow-hidden rounded-[22px] border border-[#e9dfcf] bg-white shadow-[0_5px_20px_rgba(50,40,20,0.025)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d9cbb6] hover:shadow-[0_12px_30px_rgba(50,40,20,0.07)]"
           >
-            <div className="p-5 sm:p-7">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                {/* Order information */}
+            <div className="p-5 sm:p-6">
+              {/* Bagian informasi utama */}
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#c07850]" />
+                    <span className="h-2 w-2 rounded-full bg-[#c07850]" />
+
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Nomor Pesanan</p>
                   </div>
 
@@ -168,21 +182,21 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
                     {order.orderNumber}
                   </Link>
 
-                  <div className="mt-3 flex items-center gap-2 text-xs text-[#8b806f]">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#8b806f]">
                     <CalendarIcon />
-                    {tanggal(order.createdAt)}
+                    <span>{tanggal(order.createdAt)}</span>
                   </div>
 
                   {isAdmin && (
-                    <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-lg bg-[#faf7ef] px-3 py-2 text-xs text-[#62584b]">
+                    <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-lg bg-[#faf7ef] px-3 py-2 text-xs text-[#62584b]">
                       <span className="text-[#8b806f]">Penerima:</span>
                       <span className="font-semibold text-[#07533e]">{order.recipientName}</span>
                     </div>
                   )}
                 </div>
 
-                {/* Status and total */}
-                <div className="flex flex-row items-center justify-between gap-4 border-t border-[#f0e9dd] pt-4 sm:justify-start sm:border-0 sm:pt-0 lg:min-w-[210px] lg:flex-col lg:items-end">
+                {/* Status dan nominal */}
+                <div className="flex flex-row items-center justify-between gap-4 border-t border-[#f0e9dd] pt-4 sm:justify-start sm:border-0 sm:pt-0 lg:min-w-[220px] lg:flex-col lg:items-end">
                   <div className="lg:text-right">
                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#8b806f]">Status Pesanan</p>
 
@@ -191,24 +205,26 @@ export default async function OrderList({ userId, search, basePath }: { userId?:
 
                   <div className="lg:text-right">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8b806f]">Total Pembayaran</p>
+
                     <p className="mt-1 font-serif text-xl font-bold text-[#07533e]">{rupiah(Number(order.total))}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Action area */}
-              <div className="mt-6 flex flex-col gap-4 border-t border-dashed border-[#e9dfcf] pt-5 lg:flex-row lg:items-center lg:justify-between">
+              {/* Bagian tindakan */}
+              <div className="mt-5 flex flex-col gap-4 border-t border-dashed border-[#e9dfcf] pt-5 lg:flex-row lg:items-center lg:justify-between">
                 <Link
                   href={`/orders/${order.id}`}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#07533e] px-6 py-2.5 text-sm font-semibold text-[#07533e] transition hover:bg-[#07533e] hover:text-white"
+                  className="group/detail inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#07533e] px-6 py-2.5 text-sm font-semibold text-[#07533e] transition-all duration-200 hover:bg-[#07533e] hover:text-white active:scale-95"
                 >
                   Lihat Detail Pesanan
-                  <span>→</span>
+                  <ArrowIcon />
                 </Link>
 
                 {isAdmin && (
-                  <div className="rounded-2xl bg-[#faf7ef] p-3 sm:p-4">
+                  <div className="rounded-xl bg-[#faf7ef] p-3 sm:p-4">
                     <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8b806f]">Tindakan Admin</p>
+
                     <StatusActions orderId={order.id} status={order.status} isAdmin />
                   </div>
                 )}
