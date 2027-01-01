@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { ApiError, handle, readBody, requireApiUser } from '@/lib/api';
+
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { ApiError, handle, readBody, requireApiUser } from "@/lib/api";
 
 type Ctx = {
   params: Promise<{ id: string }>;
@@ -21,7 +22,7 @@ async function ownItem(ctx: Ctx, userId: string) {
   });
 
   if (!item) {
-    throw new ApiError(404, 'Item keranjang tidak ditemukan');
+    throw new ApiError(404, "Item keranjang tidak ditemukan");
   }
 
   return item;
@@ -30,17 +31,31 @@ async function ownItem(ctx: Ctx, userId: string) {
 // Memperbarui jumlah barang di keranjang.
 export const PATCH = handle<Ctx>(async (req, ctx) => {
   const { user } = await requireApiUser();
+
+  if (user.role === "admin") {
+    throw new ApiError(403, "Admin tidak memiliki akses keranjang belanja");
+  }
+
   const item = await ownItem(ctx, user.id);
+
+  if (item.product.status !== "ACTIVE") {
+    throw new ApiError(400, "Produk sudah tidak tersedia");
+  }
 
   const body = await readBody(req);
   const quantity = body.quantity;
 
-  // Validasi jumlah barang.
-  if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) {
-    throw new ApiError(400, 'Jumlah harus berupa angka bulat minimal 1');
+  if (
+    typeof quantity !== "number" ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1
+  ) {
+    throw new ApiError(
+      400,
+      "Jumlah harus berupa angka bulat minimal 1"
+    );
   }
 
-  // Memastikan jumlah barang tidak melebihi stok.
   if (quantity > item.product.stock) {
     throw new ApiError(400, `Stok hanya ${item.product.stock}`);
   }
@@ -60,6 +75,11 @@ export const PATCH = handle<Ctx>(async (req, ctx) => {
 // Menghapus barang dari keranjang.
 export const DELETE = handle<Ctx>(async (_req, ctx) => {
   const { user } = await requireApiUser();
+
+  if (user.role === "admin") {
+    throw new ApiError(403, "Admin tidak memiliki akses keranjang belanja");
+  }
+
   const item = await ownItem(ctx, user.id);
 
   await prisma.cartItem.delete({
@@ -69,6 +89,6 @@ export const DELETE = handle<Ctx>(async (_req, ctx) => {
   });
 
   return NextResponse.json({
-    message: 'Produk berhasil dihapus dari keranjang',
+    message: "Produk berhasil dihapus dari keranjang",
   });
 });
