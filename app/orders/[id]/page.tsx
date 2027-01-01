@@ -1,284 +1,272 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { requireUser } from '@/lib/api';
-import { rupiah, tanggal } from '@/lib/format';
-import { STATUS_LABEL, type OrderStatus } from '@/lib/order-status';
-import StatusActions from '@/components/StatusActions';
-import ReviewForm from '@/components/ReviewForm';
+import { prisma } from '@/lib/prisma';
 
 export const metadata: Metadata = {
-  title: 'Detail Pesanan',
-  description: 'Rincian produk, alamat, dan status pesanan.',
+  title: 'Konfirmasi Pesanan',
+  description: 'Detail dan konfirmasi pesanan PALUGADA.',
 };
 
-const statusSteps = [
-  {
-    status: 'PENDING',
-    label: 'Pesanan dibuat',
-    description: 'Pesanan berhasil diterima sistem.',
-  },
-  {
-    status: 'PROCESSING',
-    label: 'Sedang diproses',
-    description: 'Pesanan sedang disiapkan oleh penjual.',
-  },
-  {
-    status: 'SHIPPED',
-    label: 'Dalam pengiriman',
-    description: 'Pesanan sedang menuju alamat tujuan.',
-  },
-  {
-    status: 'COMPLETED',
-    label: 'Pesanan selesai',
-    description: 'Pesanan telah selesai diterima.',
-  },
-];
+type PageProps = {
+  params: Promise<{ id: string }>;
+};
 
-function getStatusColor(status: string) {
-  switch (status) {
-    case 'COMPLETED':
-      return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
-    case 'SHIPPED':
-      return 'bg-sky-50 text-sky-700 ring-sky-200';
-    case 'PROCESSING':
-      return 'bg-amber-50 text-amber-700 ring-amber-200';
-    case 'CANCELLED':
-      return 'bg-red-50 text-red-700 ring-red-200';
-    default:
-      return 'bg-orange-50 text-orange-700 ring-orange-200';
-  }
+function rupiah(value: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
 function CheckIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m5 12 4 4L19 6" />
+    <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12 5 5L20 7" />
     </svg>
   );
 }
 
-export default async function DetailPesananPage({ params }: { params: Promise<{ id: string }> }) {
+function OrderIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 8h6M9 12h6M9 16h4" />
+    </svg>
+  );
+}
+
+function Progress() {
+  return (
+    <section className="w-full rounded-2xl border border-[#e9dfcf] bg-white px-3 py-4 shadow-sm sm:px-5 sm:py-5">
+      <h2 className="mb-4 text-center text-sm font-bold text-[#07533e] sm:mb-5 sm:text-left">Proses Pemesanan</h2>
+
+      <div className="relative grid grid-cols-3 items-start">
+        <div className="absolute left-[16.666%] right-[16.666%] top-4 h-[2px] rounded-full bg-[#eee9df]" />
+        <div className="absolute left-[16.666%] top-4 h-[2px] w-[66.666%] rounded-full bg-[#07865d]" />
+
+        <div className="relative z-10 flex min-w-0 flex-col items-center gap-2 text-center">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#07865d] text-white ring-4 ring-white sm:h-9 sm:w-9">
+            <CheckIcon />
+          </div>
+          <span className="text-[10px] font-semibold leading-tight text-[#07865d] sm:text-xs">1. Keranjang</span>
+        </div>
+
+        <div className="relative z-10 flex min-w-0 flex-col items-center gap-2 text-center">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#07865d] text-white ring-4 ring-white sm:h-9 sm:w-9">
+            <CheckIcon />
+          </div>
+          <span className="text-[10px] font-semibold leading-tight text-[#07865d] sm:text-xs">2. Checkout</span>
+        </div>
+
+        <div className="relative z-10 flex min-w-0 flex-col items-center gap-2 text-center">
+          <div className="flex h-8 w-8 animate-[stepPop_0.45s_ease-out] items-center justify-center rounded-full bg-[#07865d] text-white shadow-[0_3px_10px_rgba(7,134,93,0.18)] ring-4 ring-white sm:h-9 sm:w-9">
+            <OrderIcon />
+          </div>
+          <span className="text-[10px] font-bold leading-tight text-[#07533e] sm:text-xs">3. Selesai</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function statusLabel(status: string) {
+  const labels: Record<string, string> = {
+    PENDING: 'Menunggu diproses',
+    PROCESSING: 'Sedang diproses',
+    SHIPPED: 'Sedang dikirim',
+    COMPLETED: 'Pesanan selesai',
+    CANCELLED: 'Pesanan dibatalkan',
+  };
+
+  return labels[status] ?? status;
+}
+
+export default async function OrderConfirmationPage({ params }: PageProps) {
   const { user } = await requireUser();
   const { id } = await params;
-  const isAdmin = user.role === 'admin';
 
   const order = await prisma.order.findFirst({
     where: {
       id,
-      ...(isAdmin ? {} : { userId: user.id }),
+      userId: user.id,
     },
     include: {
       items: true,
     },
   });
 
-  if (!order) notFound();
+  if (!order) {
+    notFound();
+  }
 
-  const status = order.status as OrderStatus;
-  const isCancelled = order.status === 'CANCELLED';
-  const currentStep = statusSteps.findIndex((step) => step.status === order.status);
+  const subtotal = Number(order.subtotal);
+  const shippingCost = Number(order.shippingCost);
+  const total = Number(order.total);
 
-  const backPath = isAdmin ? '/dashboard/pesanan' : '/orders';
+  const orderDate = new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  }).format(order.createdAt);
 
-  const existingReviews =
-    !isAdmin && order.status === 'COMPLETED'
-      ? await prisma.reviews.findMany({
-          where: {
-            userId: user.id,
-            productId: {
-              in: order.items.map((item) => item.productId),
-            },
-          },
-          select: {
-            productId: true,
-            rating: true,
-            comment: true,
-          },
-        })
-      : [];
+  const cancelled = order.status === 'CANCELLED';
 
   return (
-    <main className="min-h-screen bg-[#faf7ef] px-5 py-8 text-[#252522] md:px-8 md:py-10">
-      <div className="mx-auto max-w-5xl">
-        <Link href={backPath} className="group inline-flex items-center gap-2 text-sm font-semibold text-[#07533e] transition hover:text-[#c07850]">
-          <span className="transition-transform group-hover:-translate-x-1">←</span>
-          {isAdmin ? 'Kembali ke pesanan' : 'Kembali ke riwayat pesanan'}
-        </Link>
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#faf7ef] px-4 py-6 text-[#252522] sm:px-6 sm:py-8 md:px-8 md:py-10">
+      <div className="mx-auto w-full max-w-5xl min-w-0">
+        <Progress />
 
-        {/* Header konfirmasi */}
-        <header className="relative mt-6 overflow-hidden rounded-[28px] bg-[#07533e] px-6 py-8 text-white sm:px-9 sm:py-10">
+        <section className="relative mt-6 overflow-hidden rounded-[24px] bg-[#07533e] px-5 py-8 text-center text-white sm:mt-7 sm:rounded-[28px] sm:px-10 sm:py-10">
           <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -right-3 -top-12 h-44 w-44 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -left-16 -bottom-28 h-64 w-64 rounded-full border border-white/10" />
 
-          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#e8b99a] ring-1 ring-white/20">
-              <CheckIcon />
+          <div className="relative z-10">
+            <div className={`mx-auto flex h-14 w-14 animate-[stepPop_0.5s_ease-out] items-center justify-center rounded-full sm:h-16 sm:w-16 ${cancelled ? 'bg-red-100 text-red-700' : 'bg-white text-[#07865d]'}`}>
+              {cancelled ? <span className="text-2xl font-bold">!</span> : <CheckIcon />}
             </div>
 
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#e8b99a]">PALUGADA · ORDER INFORMATION</p>
+            <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#e8b99a] sm:tracking-[0.25em]">PALUGADA · LOCAL MARKETPLACE</p>
 
-              <h1 className="mt-2 font-serif text-2xl font-bold sm:text-3xl">{isCancelled ? 'Pesanan Dibatalkan' : 'Detail Pesanan'}</h1>
+            <h1 className="mt-3 break-words font-serif text-2xl font-bold sm:text-4xl">{cancelled ? 'Pesanan Dibatalkan' : 'Pesanan Berhasil Dibuat!'}</h1>
 
-              <p className="mt-2 text-sm text-white/70">{isCancelled ? 'Pesanan ini telah dibatalkan.' : 'Terima kasih telah berbelanja produk UMKM lokal.'}</p>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/75 sm:leading-7">
+              {cancelled ? 'Pesanan ini telah dibatalkan.' : 'Terima kasih telah berbelanja di PALUGADA. Pesananmu sudah tercatat dan menunggu proses selanjutnya.'}
+            </p>
+
+            <div className="mx-auto mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 sm:px-5">
+              <span className="text-xs text-white/70">Nomor pesanan</span>
+              <span className="break-all text-xs font-bold sm:text-sm">{order.orderNumber}</span>
             </div>
-          </div>
-
-          <div className="relative z-10 mt-7 border-t border-white/15 pt-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Nomor pesanan</p>
-            <p className="mt-2 break-all text-base font-bold tracking-wide sm:text-lg">{order.orderNumber}</p>
-            <p className="mt-2 text-xs text-white/65">Dibuat pada {tanggal(order.createdAt)}</p>
-          </div>
-        </header>
-
-        {/* Status */}
-        <section className="mt-6 rounded-[24px] border border-[#e9dfcf] bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Order status</p>
-              <h2 className="mt-1 font-serif text-xl font-bold text-[#07533e]">Perkembangan Pesanan</h2>
-            </div>
-
-            <span className={`inline-flex rounded-full px-4 py-2 text-xs font-bold ring-1 ${getStatusColor(order.status)}`}>{STATUS_LABEL[status] ?? order.status}</span>
-          </div>
-
-          {isCancelled ? (
-            <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm leading-6 text-red-700">Pesanan ini sudah dibatalkan dan tidak melanjutkan proses pengiriman.</div>
-          ) : (
-            <div className="mt-7 grid gap-5 sm:grid-cols-4">
-              {statusSteps.map((step, index) => {
-                const active = currentStep >= index;
-
-                return (
-                  <div key={step.status} className="relative">
-                    <div className="flex items-center gap-3 sm:flex-col sm:items-start">
-                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${active ? 'bg-[#07533e] text-white' : 'bg-[#f0eadd] text-[#9b907e]'}`}>{active ? <CheckIcon /> : index + 1}</div>
-
-                      <div>
-                        <p className={`text-sm font-bold ${active ? 'text-[#07533e]' : 'text-[#a39a8c]'}`}>{step.label}</p>
-                        <p className="mt-1 text-xs leading-5 text-[#8b806f]">{step.description}</p>
-                      </div>
-                    </div>
-
-                    {index !== statusSteps.length - 1 && <div className="absolute left-[17px] top-10 hidden h-px w-[calc(100%-10px)] bg-[#e9dfcf] sm:block" />}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="mt-6 border-t border-[#f0e9dd] pt-5">
-            <StatusActions orderId={order.id} status={order.status} isAdmin={isAdmin} />
           </div>
         </section>
 
-        {/* Produk dan pembayaran */}
-        <section className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="rounded-[24px] border border-[#e9dfcf] bg-white p-5 shadow-sm sm:p-7">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Purchased items</p>
+        <div className="mt-6 grid w-full min-w-0 items-start gap-5 lg:mt-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
+          <section className="min-w-0 space-y-4 sm:space-y-5">
+            <div className="min-w-0 rounded-[22px] border border-[#e9dfcf] bg-white p-4 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Order status</p>
+                  <h2 className="mt-1 font-serif text-xl font-bold text-[#07533e]">Status Pesanan</h2>
+                </div>
 
-            <h2 className="mt-1 font-serif text-xl font-bold text-[#07533e]">Produk Pesanan</h2>
+                <span className={`max-w-full rounded-full px-3 py-2 text-[11px] font-bold sm:text-xs ${cancelled ? 'bg-red-50 text-red-700' : 'bg-[#e9f7ef] text-[#07865d]'}`}>{statusLabel(order.status)}</span>
+              </div>
 
-            <div className="mt-5 divide-y divide-dashed divide-[#e9dfcf]">
-              {order.items.map((item) => {
-                const existingReview = existingReviews.find((review) => review.productId === item.productId);
+              <div className="mt-5 grid min-w-0 gap-4 border-t border-[#eee6d9] pt-5 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <p className="text-xs text-[#8b806f]">Tanggal pesanan</p>
+                  <p className="mt-1 break-words text-sm font-semibold text-[#514b40]">{orderDate}</p>
+                </div>
 
-                return (
-                  <div key={item.id} className="py-4">
-                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#07533e]">{item.productName}</p>
-                        <p className="mt-1 text-xs text-[#8b806f]">
-                          {item.quantity} barang × {rupiah(Number(item.unitPrice))}
-                        </p>
-                      </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-[#8b806f]">Nomor pesanan</p>
+                  <p className="mt-1 break-all text-sm font-semibold text-[#514b40]">{order.orderNumber}</p>
+                </div>
+              </div>
+            </div>
 
-                      <p className="shrink-0 text-sm font-bold text-[#62584b]">{rupiah(Number(item.lineTotal))}</p>
+            <div className="min-w-0 rounded-[22px] border border-[#e9dfcf] bg-white p-4 sm:p-7">
+              <h2 className="font-serif text-xl font-bold text-[#07533e]">Informasi Pengiriman</h2>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <p className="text-xs text-[#8b806f]">Nama penerima</p>
+                  <p className="mt-1 break-words text-sm font-semibold text-[#514b40]">{order.recipientName}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-[#8b806f]">Nomor HP</p>
+                  <p className="mt-1 break-words text-sm font-semibold text-[#514b40]">{order.phone}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-[#8b806f]">Alamat lengkap</p>
+                  <p className="mt-1 break-words text-sm leading-6 text-[#514b40]">
+                    {order.address}, {order.village}, {order.district}, {order.city}, {order.province}, {order.postalCode}
+                  </p>
+                </div>
+
+                {order.notes && (
+                  <div>
+                    <p className="text-xs text-[#8b806f]">Catatan pesanan</p>
+                    <p className="mt-1 break-words text-sm leading-6 text-[#514b40]">{order.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded-[22px] border border-[#e9dfcf] bg-white p-4 sm:p-7">
+              <h2 className="font-serif text-xl font-bold text-[#07533e]">Produk yang Dipesan</h2>
+
+              <div className="mt-5 divide-y divide-[#eee6d9]">
+                {order.items.map((item) => (
+                  <div key={item.id} className="flex min-w-0 items-start justify-between gap-3 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold text-[#07533e]">{item.productName}</p>
+                      <p className="mt-1 text-xs text-[#8b806f]">
+                        {item.quantity} barang × {rupiah(Number(item.unitPrice))}
+                      </p>
                     </div>
 
-                    {!isAdmin && order.status === 'COMPLETED' && <ReviewForm orderId={order.id} productId={item.productId} productName={item.productName} existingReview={existingReview ?? null} />}
+                    <p className="shrink-0 text-right text-xs font-bold text-[#514b40] sm:text-sm">{rupiah(Number(item.lineTotal))}</p>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          </section>
 
-          <aside className="h-fit overflow-hidden rounded-[24px] border border-[#e9dfcf] bg-white shadow-sm lg:sticky lg:top-8">
-            <div className="bg-[#07533e] px-5 py-5 text-white">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">Payment summary</p>
-              <h2 className="mt-1 font-serif text-xl font-bold">Ringkasan Pembayaran</h2>
+          <aside className="h-fit min-w-0 overflow-hidden rounded-[24px] border border-[#e9dfcf] bg-white shadow-[0_12px_35px_rgba(50,40,20,0.05)] lg:sticky lg:top-8">
+            <div className="bg-[#07533e] px-5 py-5 text-white sm:px-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">Order summary</p>
+              <h2 className="mt-1 font-serif text-2xl font-bold">Ringkasan Pesanan</h2>
             </div>
 
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-5 sm:p-6">
+              <div className="flex justify-between gap-3 text-sm text-[#62584b]">
+                <span>Jumlah produk</span>
+                <span className="font-semibold">{order.items.length}</span>
+              </div>
+
+              <div className="flex justify-between gap-3 text-sm text-[#62584b]">
+                <span>Total barang</span>
+                <span className="font-semibold">{order.items.reduce((sum, item) => sum + item.quantity, 0)}</span>
+              </div>
+
+              <div className="border-t border-dashed border-[#e9dfcf]" />
+
               <div className="flex justify-between gap-3 text-sm text-[#62584b]">
                 <span>Subtotal produk</span>
-                <span className="font-semibold">{rupiah(Number(order.subtotal))}</span>
+                <span className="font-semibold">{rupiah(subtotal)}</span>
               </div>
 
               <div className="flex justify-between gap-3 text-sm text-[#62584b]">
                 <span>Ongkos kirim</span>
-                <span className="font-semibold">{rupiah(Number(order.shippingCost))}</span>
+                <span className="font-semibold">{rupiah(shippingCost)}</span>
               </div>
 
               <div className="border-t border-dashed border-[#e9dfcf]" />
 
               <div>
-                <p className="text-xs text-[#8b806f]">Total pembayaran</p>
-                <p className="mt-2 font-serif text-3xl font-bold text-[#c07850]">{rupiah(Number(order.total))}</p>
+                <p className="text-xs text-[#8b806f]">Total pesanan</p>
+                <p className="mt-2 break-words font-serif text-3xl font-bold text-[#c07850]">{rupiah(total)}</p>
               </div>
+
+              <div className="rounded-xl bg-[#f3ecdf] p-4">
+                <p className="text-xs font-bold text-[#07533e]">Informasi</p>
+                <p className="mt-1 text-xs leading-5 text-[#8b806f]">Status pesanan dapat berubah sesuai proses pengelolaan pesanan oleh admin.</p>
+              </div>
+
+              <Link href="/orders" className="flex min-h-11 w-full items-center justify-center rounded-full bg-[#07533e] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#064331]">
+                Lihat Riwayat Pesanan →
+              </Link>
+
+              <Link href="/katalog" className="block text-center text-xs font-semibold text-[#07533e] transition hover:text-[#c07850]">
+                ← Kembali Belanja
+              </Link>
             </div>
           </aside>
-        </section>
-
-        {/* Alamat pengiriman */}
-        <section className="mt-6 rounded-[24px] border border-[#e9dfcf] bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Shipping information</p>
-              <h2 className="mt-1 font-serif text-xl font-bold text-[#07533e]">Alamat Pengiriman</h2>
-            </div>
-          </div>
-
-          <div className="mt-5 rounded-2xl bg-[#faf7ef] p-5 text-sm leading-7 text-[#62584b]">
-            <p className="font-bold text-[#07533e]">{order.recipientName}</p>
-            <p>{order.phone}</p>
-            <p className="mt-2">{order.address}</p>
-            <p>
-              {order.village}, {order.district}, {order.city}, {order.province} {order.postalCode}
-            </p>
-
-            {order.notes && (
-              <div className="mt-4 border-t border-[#e9dfcf] pt-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#8b806f]">Catatan pesanan</p>
-                <p className="mt-1">{order.notes}</p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Navigasi bawah */}
-        <div className="flex flex-col gap-3 pb-6 pt-2 sm:flex-row">
-          {!isAdmin && (
-            <Link href="/orders" className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#07533e] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#064331]">
-              Lihat Riwayat Pesanan
-            </Link>
-          )}
-
-          <Link
-            href={isAdmin ? '/dashboard/pesanan' : '/katalog'}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-[#07533e] px-6 py-3 text-sm font-bold text-[#07533e] transition hover:bg-[#07533e] hover:text-white"
-          >
-            {isAdmin ? 'Kembali ke Dashboard' : 'Lanjut Belanja'}
-          </Link>
         </div>
       </div>
     </main>
