@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
+import { getCurrentUser } from '@/lib/current-user';
 import AddToCartButton from '@/components/AddToCartButton';
 
 export const metadata: Metadata = {
@@ -24,22 +25,27 @@ const formatRupiah = (value: number) =>
 async function DetailProdukContent({ params }: Props) {
   const { slug } = await params;
 
-  const product = await prisma.products.findUnique({
-    where: {
-      slug,
-      status: 'ACTIVE',
-    },
-    include: {
-      stores: true,
-      product_categories: {
-        include: {
-          categories: true,
+  const [product, currentUser] = await Promise.all([
+    prisma.products.findUnique({
+      where: {
+        slug,
+        status: 'ACTIVE',
+      },
+      include: {
+        stores: true,
+        product_categories: {
+          include: {
+            categories: true,
+          },
         },
       },
-    },
-  });
+    }),
+    getCurrentUser(),
+  ]);
 
   if (!product) notFound();
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const reviews = await prisma.reviews.findMany({
     where: { productId: product.id },
@@ -52,6 +58,7 @@ async function DetailProdukContent({ params }: Props) {
   });
 
   const reviewCount = reviews.length;
+
   const averageRating = reviewCount > 0 ? reviews.reduce((total, review) => total + review.rating, 0) / reviewCount : 0;
 
   const price = formatRupiah(Number(product.price));
@@ -109,6 +116,7 @@ async function DetailProdukContent({ params }: Props) {
               <span className="text-[#8b806f]">({reviewCount} ulasan)</span>
             </a>
 
+            {/* Harga */}
             <div className="mt-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#8b806f]">Harga Produk</p>
               <p className="mt-2 text-3xl font-bold text-[#c83b0a] sm:text-4xl">{price}</p>
@@ -144,9 +152,8 @@ async function DetailProdukContent({ params }: Props) {
               <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#62584b] sm:text-base sm:leading-8">{product.description}</p>
             </div>
 
-            <div className="mt-7">
-              <AddToCartButton productId={product.id} stock={product.stock} />
-            </div>
+            {/* Aksi berdasarkan role */}
+            <AddToCartButton productId={product.id} stock={product.stock} isAdmin={isAdmin} />
 
             <div className="mt-5">
               <Link href="/katalog" className="inline-flex items-center gap-2 text-sm font-medium text-[#07533e] transition hover:text-[#c83b0a]">
