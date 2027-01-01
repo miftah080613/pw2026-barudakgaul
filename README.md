@@ -60,8 +60,8 @@ tubespw_kelompokBG/
 - [x] Pengembangan frontend
 - [x] Pengembangan backend
 - [x] Integrasi database
-- [ ] Testing aplikasi
-- [ ] Penyusunan laporan
+- [x] Testing aplikasi
+- [x] Penyusunan laporan
 - [ ] Finalisasi proyek
 
 ## Akun demo
@@ -74,22 +74,34 @@ tubespw_kelompokBG/
 4. npx prisma generate
 5. npm run dev
 
-## AI Log
-| Tanggal | Anggota | Tool | Untuk apa | File / fitur |
-243040082
-| 2026-12-16 | Miftah | Claude | Setup Prisma, Better Auth, Git | lib/, app/api/auth, prisma/ |
-| 2026-12-16 | Miftah | Claude | Halaman login, daftar, akun, dashboard | app/, components/ |
-| 2026-12-17 | Miftah | Claude | Panduan deploy Vercel | Deploy |
+## Technologies Used
 
-## Technologies
+Project Marketplace UMKM PALUGADA menggunakan teknologi berikut:
 
+**Frontend**
+- Next.js
+- React
+- TypeScript
 - HTML
 - CSS
-- JavaScript
-- PHP
-- MySQL
 
-## Collaboration
+**Backend**
+- Next.js API Routes
+- Prisma ORM
+- Better Auth
+
+**Database**
+- PostgreSQL
+
+**API Testing**
+- Postman
+
+**Deployment**
+- Vercel
+
+**Version Control & Collaboration**
+- Git
+- GitHub
 
 Setiap anggota kelompok berkontribusi dalam pengembangan proyek dan mengunggah hasil pekerjaannya ke repository GitHub.
 
