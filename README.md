@@ -36,6 +36,24 @@ Platform ini juga menyediakan dashboard admin untuk mengelola produk, kategori, 
 | Zildan | 243040065 | Anggota | Halaman beranda, katalog produk, detail produk, pencarian dan filter, serta navigasi halaman publik |
 | Salman | (Lengkapi NPM) | Anggota | CRUD toko, produk, kategori, dan REST API produk |
 | Reza | 243040076 | Anggota | Keranjang belanja, checkout, pesanan, dan API wilayah |
+## AI Log
+
+Anggota: Miftah. Tool: Claude.
+
+| No | Tanggal | Fitur / kegiatan | Bantuan AI | Hasil |
+|----|---------|------------------|------------|-------|
+| 1 | [isi] | Perencanaan proyek | Membaca ketentuan tugas, menyusun urutan kerja | Selesai |
+| 2 | [isi] | Setup proyek dan database | Kode awal, panduan konfigurasi Next.js, Prisma, Supabase | Selesai |
+| 3 | [isi] | Autentikasi dan role user | Kode dan konfigurasi Better Auth | Selesai (PR #22) |
+| 4 | [isi] | Register, login, logout | Kode halaman dan logikanya | Selesai (PR #24) |
+| 5 | [isi] | Desain halaman daftar, masuk, dan akun | Kode tampilan | Selesai |
+| 6 | [isi] | Dashboard admin dan proteksi role | Kode ringkasan dan pembatasan akses admin | Selesai (PR #23) |
+| 7 | [isi] | Menu dashboard, loading, dan error | Kode tampilan | Selesai (PR #25) |
+| 8 | [isi] | Deploy ke Vercel | Panduan deploy dan pengaturan environment | Selesai, sudah online |
+| 9 | [isi] | Git dan GitHub | Panduan branch, commit, PR, review, milestone | Dipakai selama proyek |
+| 10 | [isi] | Penanganan error | Membaca pesan error instalasi, database, Git, build | Dipakai selama proyek |
+| 11 | [isi] | Dokumentasi | Draf README, panduan tim, laporan | Draf, perlu dicek |
+| 12 | [isi] | ERD database | Membuat diagram dari skema proyek | Selesai dibuat |
 
 ## Fitur Aplikasi
 
