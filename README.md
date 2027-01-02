@@ -1,58 +1,237 @@
-# BARUDAK GAUL
+# PALUGADA — Pasar Lokal, Segala Ada
 
-## TUBES PW KELOMPOK BG
+Marketplace UMKM yang menyediakan tempat bagi masyarakat untuk menemukan dan membeli berbagai produk lokal secara online. PALUGADA dikembangkan sebagai platform digital untuk mendukung pemasaran produk UMKM serta mempermudah proses transaksi antara penjual dan pembeli.
 
-Repository ini digunakan untuk menyimpan source code, dokumentasi, dan hasil pengerjaan proyek kelompok PALUGADA.
+## Informasi Proyek
+
+- **Nama Proyek:** PALUGADA
+- **Nama Tim:** Kelompok Barudak Gaul
+- **Mata Kuliah:** Praktikum Pemrograman Web
+- **Live Website:** [https://pw2026-barudakgaul.vercel.app](https://pw2026-barudakgaul.vercel.app)
+- **Repository:** [https://github.com/miftah080613/pw2026-barudakgaul](https://github.com/miftah080613/pw2026-barudakgaul)
+- **Mentor:** Kang Candra Kirana
 
 ## Team Members
 
-| No | Nama |Npm | Role |
-|---|---|---|
-| 1 | Miftah | Project Coordinator |
-| 2 | Zildan Majid Aminuddin |243040065 |Team Member |
-| 3 | Salman | Team Member |
-| 4 | Reza | Team Member |
+| No. | Nama | NPM | Peran |
+|:---:|---|---|---|
+| 1 | Miftah | 243040082 | Project Coordinator |
+| 2 | Zildan | 243040065 | Team Member |
+| 3 | Salman | 243040060 | Team Member |
+| 4 | Reza | 243040076 | Team Member |
 
-## Project Description
+## Deskripsi Proyek
 
-# BarudakGaul
+PALUGADA merupakan marketplace berbasis web yang berfokus pada pemasaran produk UMKM lokal. Platform ini menyediakan berbagai kategori produk, seperti makanan, minuman, kerajinan, dan produk kreatif lainnya.
 
-Marketplace UMKM: tempat belanja produk usaha kecil di sekitar kita.
+Melalui PALUGADA, pengunjung dapat melihat katalog produk, mencari produk berdasarkan kata kunci, serta melihat informasi detail produk. Pengguna yang telah memiliki akun dapat melakukan transaksi melalui fitur keranjang belanja dan checkout.
 
-- Tim : Barudak Gaul
-- Live : https://pw2026-barudakgaul.vercel.app
-- Mentor : Kang Candra Kirana
+Platform ini juga menyediakan dashboard admin untuk mengelola produk, kategori, toko, dan pesanan.
 
-## Anggota & pembagian fitur
+## Anggota dan Pembagian Fitur
 
-| Nama | NPM | Peran | Fitur yang dipegang |
+| Nama | NPM | Peran | Fitur yang Dipegang |
 |---|---|---|---|
-| Miftah | (243040082) | Ketua | Autentikasi, role, proteksi, dashboard, deploy |
-| Zildan Majid Aminuddin| (243040065) | Anggota | Beranda, katalog, detail, search dan filter |
-| Salman | (2430400) | Anggota | CRUD toko, produk, kategori, REST API produk |
-| Reza | (243040076) | Anggota | Keranjang, checkout, pesanan, API Wilayah |
+| Miftah | 243040082 | Ketua | Autentikasi, manajemen role, proteksi halaman, dashboard admin, dan deployment |
+| Zildan | 243040065 | Anggota | Halaman beranda, katalog produk, detail produk, pencarian dan filter, serta navigasi halaman publik |
+| Salman | (Lengkapi NPM) | Anggota | CRUD toko, produk, kategori, dan REST API produk |
+| Reza | 243040076 | Anggota | Keranjang belanja, checkout, pesanan, dan API wilayah |
 
-## Project Structure
+## Fitur Aplikasi
+
+### 1. Fitur Pengunjung
+
+- Melihat halaman beranda.
+- Melihat katalog produk UMKM.
+- Melihat detail produk.
+- Melakukan pencarian produk.
+- Menggunakan filter produk.
+- Melihat informasi tentang PALUGADA.
+
+### 2. Fitur Pengguna
+
+- Registrasi dan login akun.
+- Login menggunakan Google.
+- Menambahkan produk ke keranjang.
+- Mengelola keranjang belanja.
+- Melakukan checkout.
+- Melihat riwayat pesanan.
+- Memberikan ulasan produk sesuai ketentuan aplikasi.
+
+### 3. Fitur Admin
+
+- Mengakses dashboard admin.
+- Mengelola data produk.
+- Mengelola kategori produk.
+- Mengelola toko utama.
+- Melihat dan mengelola pesanan.
+- Memperbarui status pesanan.
+
+## Struktur Folder
+
+Struktur folder proyek PALUGADA menggunakan Next.js App Router.
 
 ```text
-tubespw_kelompokBG/
-├── README.md
+pw2026-barudakgaul/
+├── app/
+│   ├── api/
+│   │   ├── auth/
+│   │   ├── cart/
+│   │   ├── categories/
+│   │   ├── orders/
+│   │   ├── products/
+│   │   ├── reviews/
+│   │   ├── stores/
+│   │   └── wilayah/
+│   ├── dashboard/
+│   ├── katalog/
+│   ├── login/
+│   ├── orders/
+│   ├── produk/
+│   ├── register/
+│   ├── tentang/
+│   ├── cart/
+│   ├── checkout/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   └── not-found.tsx
+├── components/
+│   ├── AuthForm.tsx
+│   ├── CartClient.tsx
+│   ├── CheckoutForm.tsx
+│   ├── DashboardNav.tsx
+│   ├── KatalogClient.tsx
+│   ├── ProductsManager.tsx
+│   └── PublicLayout.tsx
 ├── docs/
-│   ├── deskripsi_proyek.md
-│   └── pembagian_tugas.md
-├── src/
-│   ├── frontend/
-│   ├── backend/
-│   └── database/
-├── anggota/
-│   ├── zildan/
-│   ├── salman/
-│   ├── reza/
-│   └── miftah/
-├── assets/
-│   └── images/
-└── laporan/
+├── lib/
+│   ├── auth.ts
+│   ├── prisma.ts
+│   └── auth-client.ts
+├── prisma/
+│   ├── migrations/
+│   ├── schema.prisma
+│   └── seed.ts
+├── public/
+│   └── products/
+├── .env.example
+├── prisma7.config.ts
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── next.config.ts
+├── eslint.config.mjs
+└── README.md
 ```
+
+## Entity Relationship Diagram (ERD)
+
+ERD menggambarkan hubungan antarentitas utama dalam database PALUGADA.
+
+Entitas utama yang digunakan meliputi:
+
+- User
+- Toko
+- Produk
+- Kategori
+- Pesanan
+- Item Pesanan
+- Ulasan
+- Produk Kategori
+
+## Technologies Used
+
+### Frontend
+
+- Next.js 16
+- React
+- TypeScript
+- Tailwind CSS
+- Lucide React
+
+### Backend
+
+- Next.js API Routes
+- Prisma ORM
+- Better Auth
+
+### Database
+
+- PostgreSQL
+- Supabase
+
+### API Testing
+
+- Postman
+
+### Deployment
+
+- Vercel
+
+### Version Control & Collaboration
+
+- Git
+- GitHub
+
+## Cara Menjalankan Aplikasi di Lokal
+
+### Persyaratan
+
+- Node.js
+- npm
+- PostgreSQL atau database Supabase
+- Git
+
+### Langkah Instalasi
+
+1. Clone repository:
+
+```bash
+git clone https://github.com/miftah080613/pw2026-barudakgaul.git
+```
+
+2. Masuk ke direktori proyek:
+
+```bash
+cd pw2026-barudakgaul
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Buat file `.env` berdasarkan `.env.example`, kemudian lengkapi konfigurasi database dan autentikasi.
+
+5. Generate Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+6. Jalankan aplikasi:
+
+```bash
+npm run dev
+```
+
+7. Buka aplikasi melalui browser:
+
+```text
+http://localhost:3000
+```
+
+**Catatan:** Pastikan environment variable database dan Better Auth telah dikonfigurasi dengan benar sebelum menjalankan aplikasi.
+
+## Akun Demo
+
+Akun berikut digunakan untuk keperluan demonstrasi aplikasi.
+
+- **Admin:** admin@demo.id
+- **Password:** 12345678
+
+Gunakan hanya untuk demonstrasi, bukan untuk akun pribadi atau produksi.
 
 ## Project Progress
 
@@ -61,63 +240,32 @@ tubespw_kelompokBG/
 - [x] Pengembangan frontend
 - [x] Pengembangan backend
 - [x] Integrasi database
-- [x] Testing aplikasi
-- [x] Penyusunan laporan
-- [ ] Finalisasi proyek
-
-## Akun demo
-
-- Admin : admin@demo.id / (12345678)
-
-## Cara menjalankan di lokal
-
-1. npm install
-2. Salin .env.example menjadi .env lalu isi
-3. npx prisma migrate dev
-4. npx prisma generate
-5. npm run dev
-
-## Technologies Used
-
-Project Marketplace UMKM PALUGADA menggunakan teknologi berikut:
-
-**Frontend**
-- Next.js
-- React
-- TypeScript
-- HTML
-- CSS
-
-**Backend**
-- Next.js API Routes
-- Prisma ORM
-- Better Auth
-
-**Database**
-- PostgreSQL
-
-**API Testing**
-- Postman
-
-**Deployment**
-- Vercel
-
-**Version Control & Collaboration**
-- Git
-- GitHub
-
-Setiap anggota kelompok berkontribusi dalam pengembangan proyek dan mengunggah hasil pekerjaannya ke repository GitHub.
+- [x] Pengembangan autentikasi
+- [x] Pengembangan fitur transaksi
+- [x] Pengujian aplikasi
+- [x] Penyusunan dokumentasi
+- [ ] Finalisasi deployment dan dokumentasi proyek
 
 ## AI Log
 
-| Tanggal | Anggota | Tool | Untuk apa | File / fitur |
-|---|---|---|---|---|
-| 2027-01-02 | Zildan | ChatGPT | Membantu pengembangan, validasi, dan pemeriksaan keamanan REST API marketplace PALUGADA | `app/api/cart`, `app/api/categories`, `app/api/orders`, `app/api/products`, `app/api/reviews`, `app/api/stores` |
+Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentuan tugas.
 
-## Repository
+| Tanggal | Anggota | Tool | Untuk Apa | File / Fitur |
+|:---:|---|---|---|---|
+| 20-12-2026 | Zildan | ChatGPT | Membantu implementasi awal halaman publik marketplace | `app/page.tsx`, `app/tentang/`, `app/katalog/`, `app/produk/`, `components/PublicLayout.tsx`, `components/KatalogClient.tsx` |
+| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan tampilan halaman publik dan pengalaman berbelanja | `app/page.tsx`, `app/tentang/`, `app/katalog/`, `app/produk/`, `app/not-found.tsx`, `components/PublicLayout.tsx`, `components/KatalogClient.tsx`, `components/AddToCartButton.tsx` |
+| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan dashboard dan pengelolaan data admin | `app/dashboard/`, `components/ProductsManager.tsx`, `components/StoresManager.tsx` |
+| 01-01-2027 | Zildan | ChatGPT | Membantu pengembangan validasi dan keamanan API | `app/api/cart/`, `app/api/categories/`, `app/api/orders/`, `app/api/products/`, `app/api/reviews/`, `app/api/stores/` |
 
-GitHub: https://github.com/miftah080613/pw2026-barudakgaul
+## Aturan Tambahan
+
+- Kode yang di-*commit* merupakan tanggung jawab anggota pemilik fitur, terlepas dari siapa yang menulis kode tersebut.
+- File instruksi untuk AI Agent, seperti `AGENTS.md`, wajib ikut di-*commit* apabila digunakan.
+- Setiap anggota harus memahami dan mampu menjelaskan kode pada fitur yang menjadi tanggung jawabnya.
+- Penggunaan AI harus dicatat pada bagian AI Log.
 
 ---
 
-Developed by Kelompok BG
+**Developed by Kelompok Barudak Gaul**
+
+**PALUGADA — Pasar Lokal, Segala Ada.**
