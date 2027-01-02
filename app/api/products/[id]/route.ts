@@ -1,7 +1,14 @@
+
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser } from "@/lib/api";
 
 const ALLOWED_STATUSES = new Set(["ACTIVE", "DRAFT", "INACTIVE"]);
+const MAIN_STORE_SLUG = "umkm-barudakgaul";
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
 
 function toSlug(input: string) {
   return input
@@ -14,31 +21,19 @@ function toSlug(input: string) {
 function normalizeCategoryIds(input: unknown): string[] | undefined {
   if (input === undefined) return undefined;
   if (!Array.isArray(input)) return [];
-  const ids = input.map((v) => String(v ?? "").trim()).filter(Boolean);
-  return Array.from(new Set(ids));
+  return Array.from(
+    new Set(input.map((v) => String(v ?? "").trim()).filter(Boolean))
+  );
 }
 
 function isValidImageUrl(value: string): boolean {
   if (value.startsWith("/")) return true;
+
   try {
     const parsed = new URL(value);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
-  }
-}
-
-async function parseJsonBody(
-  req: Request
-): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false }> {
-  try {
-    const raw = await req.json();
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      return { ok: false };
-    }
-    return { ok: true, data: raw as Record<string, unknown> };
-  } catch {
-    return { ok: false };
   }
 }
 
@@ -48,14 +43,24 @@ function getPrismaCode(error: unknown): string | undefined {
   return typeof code === "string" ? code : undefined;
 }
 
-type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+async function requireAdmin() {
+  const session = await requireApiUser();
+
+  if (session.user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Hanya admin yang boleh mengelola produk" },
+      { status: 403 }
+    );
+  }
+
+  return null;
+}
 
 export async function GET(_req: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
     const cleanId = String(id ?? "").trim();
+
     if (!cleanId) {
       return NextResponse.json(
         { error: "ID produk tidak valid" },
@@ -63,19 +68,23 @@ export async function GET(_req: Request, context: RouteContext) {
       );
     }
 
-    const p = await prisma.products.findUnique({
+    const product = await prisma.products.findUnique({
       where: { id: cleanId },
       include: {
-        stores: { select: { id: true, name: true, slug: true } },
+        stores: {
+          select: { id: true, name: true, slug: true },
+        },
         product_categories: {
           include: {
-            categories: { select: { id: true, name: true, slug: true } },
+            categories: {
+              select: { id: true, name: true, slug: true },
+            },
           },
         },
       },
     });
 
-    if (!p) {
+    if (!product) {
       return NextResponse.json(
         { error: "Produk tidak ditemukan" },
         { status: 404 }
@@ -83,23 +92,24 @@ export async function GET(_req: Request, context: RouteContext) {
     }
 
     return NextResponse.json({
-      id: p.id,
-      storeId: p.storeId,
-      name: p.name,
-      slug: p.slug,
-      description: p.description,
-      price: Number(p.price),
-      stock: p.stock,
-      imageUrl: p.imageUrl,
-      status: p.status,
-      createdAt: p.createdAt,
-      updatedAt: p.updatedAt,
-      store: p.stores,
-      categories: p.product_categories.map((pc) => pc.categories),
-      categoryIds: p.product_categories.map((pc) => pc.categoryId),
+      id: product.id,
+      storeId: product.storeId,
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      price: Number(product.price),
+      stock: product.stock,
+      imageUrl: product.imageUrl,
+      status: product.status,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+      store: product.stores,
+      categories: product.product_categories.map((pc) => pc.categories),
+      categoryIds: product.product_categories.map((pc) => pc.categoryId),
     });
   } catch (error) {
     console.error("GET /api/products/[id] error:", error);
+
     return NextResponse.json(
       { error: "Gagal mengambil detail produk" },
       { status: 500 }
@@ -109,8 +119,12 @@ export async function GET(_req: Request, context: RouteContext) {
 
 async function handleUpdate(req: Request, context: RouteContext) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
+
     const { id } = await context.params;
     const cleanId = String(id ?? "").trim();
+
     if (!cleanId) {
       return NextResponse.json(
         { error: "ID produk tidak valid" },
@@ -121,6 +135,7 @@ async function handleUpdate(req: Request, context: RouteContext) {
     const existing = await prisma.products.findUnique({
       where: { id: cleanId },
     });
+
     if (!existing) {
       return NextResponse.json(
         { error: "Produk tidak ditemukan" },
@@ -128,72 +143,104 @@ async function handleUpdate(req: Request, context: RouteContext) {
       );
     }
 
-    const parsed = await parseJsonBody(req);
-    if (!parsed.ok) {
+    const body = await req.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
         { error: "Format body JSON tidak valid" },
         { status: 400 }
       );
     }
 
-    const body = parsed.data;
-    const storeId =
-      body.storeId !== undefined
-        ? String(body.storeId ?? "").trim()
-        : existing.storeId;
+    // Produk hanya boleh berada di toko utama.
+    const mainStore = await prisma.stores.findUnique({
+      where: { slug: MAIN_STORE_SLUG },
+    });
+
+    if (!mainStore) {
+      return NextResponse.json(
+        { error: "Toko utama UMKM BarudakGaul belum ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    if (
+      body.storeId !== undefined &&
+      String(body.storeId ?? "").trim() !== mainStore.id
+    ) {
+      return NextResponse.json(
+        { error: "Produk hanya boleh terhubung ke toko UMKM BarudakGaul" },
+        { status: 400 }
+      );
+    }
+
     const name =
-      body.name !== undefined ? String(body.name ?? "").trim() : existing.name;
+      body.name !== undefined
+        ? String(body.name ?? "").trim()
+        : existing.name;
+
     const description =
       body.description !== undefined
         ? String(body.description ?? "").trim()
         : existing.description;
+
     const priceNum =
-      body.price !== undefined ? Number(body.price) : Number(existing.price);
+      body.price !== undefined
+        ? Number(body.price)
+        : Number(existing.price);
+
     const stockNum =
-      body.stock !== undefined ? Number(body.stock) : existing.stock;
+      body.stock !== undefined
+        ? Number(body.stock)
+        : existing.stock;
+
     const rawStatus =
       body.status !== undefined
-        ? String(body.status ?? "").trim().toUpperCase() || "ACTIVE"
+        ? String(body.status ?? "").trim().toUpperCase()
         : existing.status;
+
     const imageUrl =
       body.imageUrl !== undefined
         ? String(body.imageUrl ?? "").trim() || null
         : existing.imageUrl;
+
     const categoryIds = normalizeCategoryIds(body.categoryIds);
 
-    if (!storeId) {
-      return NextResponse.json({ error: "Toko wajib dipilih" }, { status: 400 });
-    }
     if (!name) {
       return NextResponse.json(
         { error: "Nama produk wajib diisi" },
         { status: 400 }
       );
     }
+
     if (!description) {
       return NextResponse.json(
         { error: "Deskripsi produk wajib diisi" },
         { status: 400 }
       );
     }
+
     if (!Number.isFinite(priceNum) || priceNum < 0) {
       return NextResponse.json(
         { error: "Harga produk tidak valid" },
         { status: 400 }
       );
     }
+
     if (!Number.isInteger(stockNum) || stockNum < 0) {
       return NextResponse.json(
         { error: "Stok produk harus bilangan bulat >= 0" },
         { status: 400 }
       );
     }
+
     if (!ALLOWED_STATUSES.has(rawStatus)) {
       return NextResponse.json(
-        { error: "Status produk tidak valid (ACTIVE, DRAFT, INACTIVE)" },
+        { error: "Status produk tidak valid" },
         { status: 400 }
       );
     }
+
     if (imageUrl && !isValidImageUrl(imageUrl)) {
       return NextResponse.json(
         { error: "URL gambar produk tidak valid" },
@@ -201,22 +248,13 @@ async function handleUpdate(req: Request, context: RouteContext) {
       );
     }
 
-    if (storeId !== existing.storeId) {
-      const store = await prisma.stores.findUnique({ where: { id: storeId } });
-      if (!store) {
-        return NextResponse.json(
-          { error: "Toko tidak ditemukan" },
-          { status: 404 }
-        );
-      }
-    }
-
-    if (categoryIds && categoryIds.length > 0) {
-      const existingCats = await prisma.categories.findMany({
+    if (categoryIds !== undefined && categoryIds.length > 0) {
+      const existingCategories = await prisma.categories.findMany({
         where: { id: { in: categoryIds } },
         select: { id: true },
       });
-      if (existingCats.length !== categoryIds.length) {
+
+      if (existingCategories.length !== categoryIds.length) {
         return NextResponse.json(
           { error: "Satu atau lebih kategori tidak ditemukan" },
           { status: 400 }
@@ -225,17 +263,23 @@ async function handleUpdate(req: Request, context: RouteContext) {
     }
 
     let slug = existing.slug;
+
     if (name !== existing.name) {
       const baseSlug = toSlug(name) || "produk";
       let candidate = baseSlug;
       let counter = 1;
+
       while (
         await prisma.products.findFirst({
-          where: { slug: candidate, NOT: { id: cleanId } },
+          where: {
+            slug: candidate,
+            NOT: { id: cleanId },
+          },
         })
       ) {
         candidate = `${baseSlug}-${counter++}`;
       }
+
       slug = candidate;
     }
 
@@ -243,7 +287,7 @@ async function handleUpdate(req: Request, context: RouteContext) {
       await tx.products.update({
         where: { id: cleanId },
         data: {
-          storeId,
+          storeId: mainStore.id,
           name,
           slug,
           description,
@@ -259,6 +303,7 @@ async function handleUpdate(req: Request, context: RouteContext) {
         await tx.product_categories.deleteMany({
           where: { productId: cleanId },
         });
+
         if (categoryIds.length > 0) {
           await tx.product_categories.createMany({
             data: categoryIds.map((categoryId) => ({
@@ -273,53 +318,81 @@ async function handleUpdate(req: Request, context: RouteContext) {
       return tx.products.findUnique({
         where: { id: cleanId },
         include: {
-          stores: { select: { id: true, name: true, slug: true } },
+          stores: {
+            select: { id: true, name: true, slug: true },
+          },
           product_categories: {
             include: {
-              categories: { select: { id: true, name: true, slug: true } },
+              categories: {
+                select: { id: true, name: true, slug: true },
+              },
             },
           },
         },
       });
     });
 
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Produk gagal diperbarui" },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
-      id: updated!.id,
-      storeId: updated!.storeId,
-      name: updated!.name,
-      slug: updated!.slug,
-      description: updated!.description,
-      price: Number(updated!.price),
-      stock: updated!.stock,
-      imageUrl: updated!.imageUrl,
-      status: updated!.status,
-      createdAt: updated!.createdAt,
-      updatedAt: updated!.updatedAt,
-      store: updated!.stores,
-      categories: updated!.product_categories.map((pc) => pc.categories),
-      categoryIds: updated!.product_categories.map((pc) => pc.categoryId),
+      id: updated.id,
+      storeId: updated.storeId,
+      name: updated.name,
+      slug: updated.slug,
+      description: updated.description,
+      price: Number(updated.price),
+      stock: updated.stock,
+      imageUrl: updated.imageUrl,
+      status: updated.status,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+      store: updated.stores,
+      categories: updated.product_categories.map((pc) => pc.categories),
+      categoryIds: updated.product_categories.map((pc) => pc.categoryId),
     });
   } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "status" in error &&
+      typeof error.status === "number"
+    ) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Akses ditolak" },
+        { status: error.status }
+      );
+    }
+
     console.error("UPDATE /api/products/[id] error:", error);
+
     const code = getPrismaCode(error);
+
     if (code === "P2002") {
       return NextResponse.json(
         { error: "Data produk duplikat" },
         { status: 409 }
       );
     }
+
     if (code === "P2003") {
       return NextResponse.json(
         { error: "Relasi toko atau kategori tidak valid" },
         { status: 400 }
       );
     }
+
     if (code === "P2025") {
       return NextResponse.json(
         { error: "Produk tidak ditemukan" },
         { status: 404 }
       );
     }
+
     return NextResponse.json(
       { error: "Gagal memperbarui produk" },
       { status: 500 }
@@ -337,8 +410,12 @@ export async function PUT(req: Request, context: RouteContext) {
 
 export async function DELETE(_req: Request, context: RouteContext) {
   try {
+    const denied = await requireAdmin();
+    if (denied) return denied;
+
     const { id } = await context.params;
     const cleanId = String(id ?? "").trim();
+
     if (!cleanId) {
       return NextResponse.json(
         { error: "ID produk tidak valid" },
@@ -349,6 +426,7 @@ export async function DELETE(_req: Request, context: RouteContext) {
     const existing = await prisma.products.findUnique({
       where: { id: cleanId },
     });
+
     if (!existing) {
       return NextResponse.json(
         { error: "Produk tidak ditemukan" },
@@ -356,17 +434,45 @@ export async function DELETE(_req: Request, context: RouteContext) {
       );
     }
 
-    await prisma.products.delete({ where: { id: cleanId } });
+    await prisma.products.delete({
+      where: { id: cleanId },
+    });
+
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "status" in error &&
+      typeof error.status === "number"
+    ) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Akses ditolak" },
+        { status: error.status }
+      );
+    }
+
     console.error("DELETE /api/products/[id] error:", error);
+
     const code = getPrismaCode(error);
+
     if (code === "P2025") {
       return NextResponse.json(
         { error: "Produk tidak ditemukan" },
         { status: 404 }
       );
     }
+
+    if (code === "P2003") {
+      return NextResponse.json(
+        {
+          error:
+            "Produk tidak dapat dihapus karena masih digunakan dalam transaksi atau keranjang",
+        },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Gagal menghapus produk" },
       { status: 500 }

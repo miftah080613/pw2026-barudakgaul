@@ -1,22 +1,36 @@
+
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser } from "@/lib/api";
 
-function toSlug(input: string) {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+const MAIN_STORE_NAME = "UMKM BarudakGaul";
+const MAIN_STORE_SLUG = "umkm-barudakgaul";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+async function checkAdmin() {
+  const session = await requireApiUser();
+
+  if (session.user.role !== "admin") {
+    return NextResponse.json(
+      { error: "Hanya admin yang boleh mengelola toko" },
+      { status: 403 }
+    );
+  }
+
+  return null;
+}
+
 async function handleUpdate(req: Request, context: RouteContext) {
   try {
+    const denied = await checkAdmin();
+    if (denied) return denied;
+
     const { id } = await context.params;
     const cleanId = String(id ?? "").trim();
+
     if (!cleanId) {
       return NextResponse.json(
         { error: "ID toko tidak valid" },
@@ -24,23 +38,10 @@ async function handleUpdate(req: Request, context: RouteContext) {
       );
     }
 
-    const body = await req.json();
-    const name = String(body?.name ?? "").trim();
-    const description =
-      typeof body?.description === "string" && body.description.trim()
-        ? body.description.trim()
-        : null;
-
-    if (!name) {
-      return NextResponse.json(
-        { error: "Nama toko wajib diisi" },
-        { status: 400 }
-      );
-    }
-
     const existing = await prisma.stores.findUnique({
       where: { id: cleanId },
     });
+
     if (!existing) {
       return NextResponse.json(
         { error: "Toko tidak ditemukan" },
@@ -48,26 +49,52 @@ async function handleUpdate(req: Request, context: RouteContext) {
       );
     }
 
-    const baseSlug = toSlug(name) || "toko";
-    let slug = existing.slug;
-    if (baseSlug !== existing.slug) {
-      let candidate = baseSlug;
-      let counter = 1;
-      while (
-        await prisma.stores.findFirst({
-          where: { slug: candidate, NOT: { id: cleanId } },
-        })
-      ) {
-        candidate = `${baseSlug}-${counter++}`;
-      }
-      slug = candidate;
+    if (existing.slug !== MAIN_STORE_SLUG) {
+      return NextResponse.json(
+        { error: "Hanya toko utama UMKM BarudakGaul yang dapat dikelola" },
+        { status: 403 }
+      );
     }
+
+    const body = await req.json().catch(() => null);
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Format body JSON tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    if (
+      body.name !== undefined &&
+      String(body.name).trim() !== MAIN_STORE_NAME
+    ) {
+      return NextResponse.json(
+        { error: `Nama toko harus tetap ${MAIN_STORE_NAME}` },
+        { status: 400 }
+      );
+    }
+
+    if (body.slug !== undefined && body.slug !== MAIN_STORE_SLUG) {
+      return NextResponse.json(
+        { error: "Slug toko utama tidak boleh diubah" },
+        { status: 400 }
+      );
+    }
+
+    const description =
+      body.description !== undefined
+        ? typeof body.description === "string" &&
+          body.description.trim()
+          ? body.description.trim()
+          : null
+        : existing.description;
 
     const updated = await prisma.stores.update({
       where: { id: cleanId },
       data: {
-        name,
-        slug,
+        name: MAIN_STORE_NAME,
+        slug: MAIN_STORE_SLUG,
         description,
         updatedAt: new Date(),
       },
@@ -75,9 +102,22 @@ async function handleUpdate(req: Request, context: RouteContext) {
 
     return NextResponse.json(updated);
   } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "status" in error &&
+      typeof error.status === "number"
+    ) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Akses ditolak" },
+        { status: error.status }
+      );
+    }
+
     console.error("UPDATE /api/stores/[id] error:", error);
+
     return NextResponse.json(
-      { error: "Gagal memperbarui toko", detail: String(error) },
+      { error: "Gagal memperbarui toko" },
       { status: 500 }
     );
   }
@@ -91,33 +131,35 @@ export async function PUT(req: Request, context: RouteContext) {
   return handleUpdate(req, context);
 }
 
-export async function DELETE(_req: Request, context: RouteContext) {
+export async function DELETE(_req: Request, _context: RouteContext) {
   try {
-    const { id } = await context.params;
-    const cleanId = String(id ?? "").trim();
-    if (!cleanId) {
-      return NextResponse.json(
-        { error: "ID toko tidak valid" },
-        { status: 400 }
-      );
-    }
+    const denied = await checkAdmin();
+    if (denied) return denied;
 
-    const existing = await prisma.stores.findUnique({
-      where: { id: cleanId },
-    });
-    if (!existing) {
-      return NextResponse.json(
-        { error: "Toko tidak ditemukan" },
-        { status: 404 }
-      );
-    }
-
-    await prisma.stores.delete({ where: { id: cleanId } });
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error("DELETE /api/stores/[id] error:", error);
     return NextResponse.json(
-      { error: "Gagal menghapus toko", detail: String(error) },
+      {
+        error:
+          "Toko utama UMKM BarudakGaul tidak dapat dihapus karena digunakan oleh produk.",
+      },
+      { status: 403 }
+    );
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "status" in error &&
+      typeof error.status === "number"
+    ) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : "Akses ditolak" },
+        { status: error.status }
+      );
+    }
+
+    console.error("DELETE /api/stores/[id] error:", error);
+
+    return NextResponse.json(
+      { error: "Gagal memproses penghapusan toko" },
       { status: 500 }
     );
   }
