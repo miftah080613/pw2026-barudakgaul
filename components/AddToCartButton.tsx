@@ -1,10 +1,21 @@
+
 'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export default function AddToCartButton({ productId, stock }: { productId: string; stock: number }) {
+interface AddToCartButtonProps {
+  productId: string;
+  stock: number;
+  isAdmin?: boolean;
+}
+
+export default function AddToCartButton({
+  productId,
+  stock,
+  isAdmin = false,
+}: AddToCartButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -34,6 +45,14 @@ export default function AddToCartButton({ productId, stock }: { productId: strin
     }
   }
 
+  if (isAdmin) {
+    return (
+      <div className="mt-7 rounded-xl bg-[#f3f3eb] p-4 text-sm text-[#647263]">
+        Akun admin tidak dapat melakukan pembelian produk.
+      </div>
+    );
+  }
+
   return (
     <div className="mt-7">
       <button
@@ -48,7 +67,16 @@ export default function AddToCartButton({ productId, stock }: { productId: strin
           'Stok Habis'
         ) : (
           <>
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M3 3h2l2.2 11.5a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 8H6" />
               <circle cx="10" cy="20" r="1" />
               <circle cx="18" cy="20" r="1" />
@@ -61,7 +89,10 @@ export default function AddToCartButton({ productId, stock }: { productId: strin
       {message && (
         <p role="status" className="mt-3 text-sm text-[#62584b]">
           {message}{' '}
-          <Link href="/cart" className="font-semibold text-[#07533e] underline underline-offset-4">
+          <Link
+            href="/cart"
+            className="font-semibold text-[#07533e] underline underline-offset-4"
+          >
             Lihat keranjang
           </Link>
         </p>
