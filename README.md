@@ -250,13 +250,16 @@ Gunakan hanya untuk demonstrasi, bukan untuk akun pribadi atau produksi.
 
 Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentuan tugas.
 
-| Tanggal | Anggota | Tool | Untuk Apa | File / Fitur |
-|:---:|---|---|---|---|
-| 20-12-2026 | Zildan | ChatGPT | Membantu implementasi awal halaman publik marketplace | `app/page.tsx`, `app/tentang/`, `app/katalog/`, `app/produk/`, `components/PublicLayout.tsx`, `components/KatalogClient.tsx` |
-| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan tampilan halaman publik dan pengalaman berbelanja | `app/page.tsx`, `app/tentang/`, `app/katalog/`, `app/produk/`, `app/not-found.tsx`, `components/PublicLayout.tsx`, `components/KatalogClient.tsx`, `components/AddToCartButton.tsx` |
-| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan dashboard dan pengelolaan data admin | `app/dashboard/`, `components/ProductsManager.tsx`, `components/StoresManager.tsx` |
-| 01-01-2027 | Zildan | ChatGPT | Membantu pengembangan validasi dan keamanan API | `app/api/cart/`, `app/api/categories/`, `app/api/orders/`, `app/api/products/`, `app/api/reviews/`, `app/api/stores/` |
+## AI Log
 
+Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentuan tugas.
+
+| Tanggal | Anggota | Tool | Untuk Apa | Fitur |
+|:---:|---|---|---|---|
+| 20-12-2026 | Zildan | ChatGPT | Membantu implementasi awal halaman publik marketplace | Beranda, halaman tentang, katalog produk, dan detail produk |
+| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan tampilan dan pengalaman berbelanja | Beranda, katalog, pencarian dan filter, detail produk, navigasi, dan halaman 404 |
+| 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan dashboard dan pengelolaan data admin | Dashboard admin, manajemen produk, kategori, dan toko |
+| 01-01-2027 | Zildan | ChatGPT | Membantu pengembangan validasi dan keamanan API | API keranjang, kategori, pesanan, produk, ulasan, dan toko |
 ## Aturan Tambahan
 
 - Kode yang di-*commit* merupakan tanggung jawab anggota pemilik fitur, terlepas dari siapa yang menulis kode tersebut.
