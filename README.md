@@ -270,7 +270,22 @@ Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentu
 
 ## AI Log
 
-Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentuan tugas.
+Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentuan tugas
+
+| No | Tanggal | Fitur / kegiatan | Bantuan AI | Hasil |
+|----|---------|------------------|------------|-------|
+| 1 | 15 Des 2026 | Perencanaan proyek | Membaca ketentuan tugas, menyusun urutan kerja | Selesai |
+| 2 | 15 Des 2026 | Setup proyek dan database | Kode awal, panduan konfigurasi Next.js, Prisma, Supabase | Selesai |
+| 3 | 15 Des 2026 | Autentikasi dan role user | Kode dan konfigurasi Better Auth | Selesai (PR #22) |
+| 4 | 16 Des 2026 | Register, login, logout | Kode halaman dan logikanya | Selesai (PR #24) |
+| 5 | 16 Des 2026 | Desain halaman daftar, masuk, dan akun | Kode tampilan | Selesai |
+| 6 | 16 Des 2026 | Dashboard admin dan proteksi role | Kode ringkasan dan pembatasan akses admin | Selesai (PR #23) |
+| 7 | 17 Des 2026 | Menu dashboard, loading, dan error | Kode tampilan | Selesai (PR #25) |
+| 8 | 17 Des 2026 | Deploy ke Vercel | Panduan deploy dan pengaturan environment | Selesai, sudah online |
+| 9 |17 Des 2026 | Git dan GitHub | Panduan branch, commit, PR, review, milestone | Dipakai selama proyek |
+| 10 |18 Des 2026 | Penanganan error | Membaca pesan error instalasi, database, Git, build | Dipakai selama proyek |
+| 11 | 19 Des 2026 | Dokumentasi | Draf README, panduan tim, laporan | Draf, perlu dicek |
+| 12 | 20 Des 2026 | ERD database | Membuat diagram dari skema proyek | Selesai dibuat |
 
 | Tanggal | Anggota | Tool | Untuk Apa | Fitur |
 |:---:|---|---|---|---|
@@ -278,6 +293,11 @@ Penggunaan AI dalam pengembangan proyek dicatat secara transparan sesuai ketentu
 | 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan tampilan dan pengalaman berbelanja | Beranda, katalog, pencarian dan filter, detail produk, navigasi, dan halaman 404 |
 | 01-01-2027 | Zildan | ChatGPT | Membantu penyempurnaan dashboard dan pengelolaan data admin | Dashboard admin, manajemen produk, kategori, dan toko |
 | 01-01-2027 | Zildan | ChatGPT | Membantu pengembangan validasi dan keamanan API | API keranjang, kategori, pesanan, produk, ulasan, dan toko |
+## AI Log
+
+
+
+
 ## Aturan Tambahan
 
 - Kode yang di-*commit* merupakan tanggung jawab anggota pemilik fitur, terlepas dari siapa yang menulis kode tersebut.
