@@ -116,6 +116,14 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-[#faf7ef] px-4 py-6 text-[#252522] sm:px-6 sm:py-8 md:px-8 md:py-10">
       <div className="mx-auto w-full max-w-5xl min-w-0">
+        {/* Tombol kembali ke riwayat pesanan */}
+        <div className="mb-4">
+          <Link href="/orders" className="inline-flex items-center gap-1.5 rounded-full border border-[#dedbd1] bg-white px-3 py-1.5 text-xs font-semibold text-[#07533e] transition-colors hover:border-[#07533e] hover:bg-[#f1f5f0]">
+            <span aria-hidden="true">←</span>
+            Kembali
+          </Link>
+        </div>
+
         <Progress />
 
         <section className="relative mt-6 overflow-hidden rounded-[24px] bg-[#07533e] px-5 py-8 text-center text-white sm:mt-7 sm:rounded-[28px] sm:px-10 sm:py-10">
