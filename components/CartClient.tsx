@@ -73,6 +73,30 @@ function OrderProgress() {
   );
 }
 
+function EmptyCart() {
+  return (
+    <section className="flex min-h-[290px] w-full flex-col items-center justify-center rounded-[22px] border border-[#e9dfcf] bg-white px-5 py-9 text-center sm:min-h-[330px] sm:rounded-[26px] sm:px-8 sm:py-12">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e] sm:h-16 sm:w-16">
+        <svg viewBox="0 0 24 24" className="h-7 w-7 sm:h-8 sm:w-8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 3h2l2.2 11.5a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 8H6" />
+          <circle cx="10" cy="20" r="1" />
+          <circle cx="18" cy="20" r="1" />
+        </svg>
+      </div>
+
+      <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">YOUR SHOPPING BAG</p>
+
+      <h2 className="mt-2 font-serif text-xl font-bold text-[#07533e] sm:text-2xl">Keranjangmu masih kosong</h2>
+
+      <p className="mx-auto mt-2 max-w-sm text-xs leading-6 text-[#8b806f] sm:text-sm sm:leading-7">Temukan produk menarik dari pelaku UMKM lokal dan mulai belanja.</p>
+
+      <Link href="/katalog" className="mt-5 inline-flex min-h-10 items-center justify-center rounded-full bg-[#07533e] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#064331] active:scale-[0.98] sm:mt-6 sm:text-sm">
+        Mulai Belanja <span className="ml-1">→</span>
+      </Link>
+    </section>
+  );
+}
+
 export default function CartClient({ items, subtotal }: { items: CartItem[]; subtotal: number }) {
   const router = useRouter();
   const [sending, setSending] = useState(false);
@@ -132,27 +156,7 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
   const quantityButton = 'flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-[#07533e] transition-all duration-200 hover:bg-[#07533e]/10 disabled:cursor-not-allowed disabled:opacity-30';
 
   if (items.length === 0) {
-    return (
-      <section className="w-full rounded-[28px] border border-[#e9dfcf] bg-white px-5 py-14 text-center sm:px-6 sm:py-16">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f3ecdf] text-[#07533e]">
-          <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 3h2l2.2 11.5a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 8H6" />
-            <circle cx="10" cy="20" r="1" />
-            <circle cx="18" cy="20" r="1" />
-          </svg>
-        </div>
-
-        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Your shopping bag</p>
-
-        <h2 className="mt-2 font-serif text-2xl font-bold text-[#07533e]">Keranjangmu masih kosong</h2>
-
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-[#8b806f]">Temukan produk menarik dari pelaku UMKM lokal dan mulai belanja.</p>
-
-        <Link href="/katalog" className="mt-7 inline-flex rounded-full bg-[#07533e] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#064331]">
-          Mulai Belanja →
-        </Link>
-      </section>
-    );
+    return <EmptyCart />;
   }
 
   return (
@@ -163,7 +167,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c07850]">Pilihan kamu</p>
-
             <h2 className="mt-1 font-serif text-xl font-bold text-[#07533e] sm:text-2xl">Produk di keranjang</h2>
           </div>
 
@@ -187,7 +190,7 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
               <article key={item.id} className="flex min-w-0 gap-3 py-4 sm:gap-5 sm:py-5">
                 <Link href={`/produk/${item.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3ecdf] sm:h-24 sm:w-24 md:h-28 md:w-28 md:rounded-2xl">
                   {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[#a49a8b]">
                       <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
@@ -207,7 +210,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
                       </Link>
 
                       <p className="mt-2 text-[11px] text-[#8b806f] sm:text-xs">Harga satuan</p>
-
                       <p className="mt-1 text-sm font-semibold text-[#62584b]">{rupiah(item.price)}</p>
                     </div>
 
@@ -276,7 +278,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
 
                     <div className="min-w-0 text-right">
                       <p className="text-[9px] font-semibold uppercase tracking-wider text-[#8b806f] sm:text-[10px]">Subtotal</p>
-
                       <p className="mt-1 break-words text-xs font-bold text-[#07533e] sm:text-sm">{rupiah(item.subtotal)}</p>
                     </div>
                   </div>
@@ -300,7 +301,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
         <div className="overflow-hidden rounded-[24px] border border-[#e9dfcf] bg-white shadow-[0_12px_35px_rgba(50,40,20,0.05)]">
           <div className="bg-[#07533e] px-5 py-5 text-white sm:px-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">Order summary</p>
-
             <h2 className="mt-1 font-serif text-2xl font-bold">Ringkasan Belanja</h2>
           </div>
 
@@ -332,7 +332,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
 
               <div>
                 <p className="text-xs text-[#8b806f]">Total sementara</p>
-
                 <p className="mt-2 break-words font-serif text-3xl font-bold text-[#c07850]">{rupiah(subtotal)}</p>
               </div>
 
@@ -359,7 +358,6 @@ export default function CartClient({ items, subtotal }: { items: CartItem[]; sub
 
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#07533e]">Belanja dengan nyaman</p>
-
             <p className="mt-1 text-[11px] leading-5 text-[#8b806f]">Periksa detail produk dan jumlah pesanan sebelum checkout.</p>
           </div>
         </div>

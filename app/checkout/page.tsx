@@ -180,7 +180,7 @@ export default async function CheckoutPage() {
               </div>
 
               <Link href="/cart" className="block text-center text-xs font-semibold text-[#07533e] transition hover:text-[#c07850]">
-                ← Ubah keranjang
+                Ubah keranjang
               </Link>
             </div>
           </aside>
